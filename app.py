@@ -57,9 +57,22 @@ async def generate_puzzle(difficulty: str = "easy"):
         "difficulty": difficulty
     }
 
-# Mount the static directory to serve frontend assets
-# This will serve static/index.html on the root path '/'
-app.mount("/", StaticFiles(directory="static", html=True), name="static")
+from fastapi.responses import FileResponse
+
+@app.get("/")
+async def serve_index():
+    """Serve the main index.html file."""
+    return FileResponse("index.html")
+
+@app.get("/style.css")
+async def serve_css():
+    """Serve the stylesheet style.css."""
+    return FileResponse("style.css")
+
+@app.get("/script.js")
+async def serve_js():
+    """Serve the script.js file."""
+    return FileResponse("script.js")
 
 if __name__ == "__main__":
     # Standard entry point to run uvicorn server locally on port 8000
