@@ -38,6 +38,96 @@ document.addEventListener('DOMContentLoaded', () => {
     let playbackTimer = null;
     let solverMetrics = { time_ms: 0, states_explored: 0 };
     let totalPresetCount = 0;
+    let activeAgentMode = "Python FastAPI Server"; // Visual label for presentations
+
+    // LOCAL DATASET FALLBACK (For GitHub Pages/Offline deployment)
+    const LOCAL_PUZZLES = {
+        "easy": [
+            [
+                [5, 3, 0, 0, 7, 0, 0, 0, 0],
+                [6, 0, 0, 1, 9, 5, 0, 0, 0],
+                [0, 9, 8, 0, 0, 0, 0, 6, 0],
+                [8, 0, 0, 0, 6, 0, 0, 0, 3],
+                [4, 0, 0, 8, 0, 3, 0, 0, 1],
+                [7, 0, 0, 0, 2, 0, 0, 0, 6],
+                [0, 6, 0, 0, 0, 0, 2, 8, 0],
+                [0, 0, 0, 4, 1, 9, 0, 0, 5],
+                [0, 0, 0, 0, 8, 0, 0, 7, 9]
+            ],
+            [
+                [0, 0, 0, 2, 6, 0, 7, 0, 1],
+                [6, 8, 0, 0, 7, 0, 0, 9, 0],
+                [1, 9, 0, 0, 0, 4, 5, 0, 0],
+                [8, 2, 0, 1, 0, 0, 0, 4, 0],
+                [0, 0, 4, 6, 0, 2, 9, 0, 0],
+                [0, 5, 0, 0, 0, 3, 0, 2, 8],
+                [0, 0, 9, 3, 0, 0, 0, 7, 4],
+                [0, 4, 0, 0, 5, 0, 0, 3, 6],
+                [7, 0, 3, 0, 1, 8, 0, 0, 0]
+            ]
+        ],
+        "medium": [
+            [
+                [0, 2, 0, 6, 0, 8, 0, 0, 0],
+                [5, 8, 0, 0, 0, 9, 7, 0, 0],
+                [0, 0, 0, 0, 4, 0, 0, 0, 0],
+                [3, 7, 0, 0, 0, 0, 5, 0, 0],
+                [6, 0, 0, 0, 0, 0, 0, 0, 4],
+                [0, 0, 8, 0, 0, 0, 0, 1, 3],
+                [0, 0, 0, 0, 2, 0, 0, 0, 0],
+                [0, 0, 9, 8, 0, 0, 0, 3, 6],
+                [0, 0, 0, 3, 0, 6, 0, 9, 0]
+            ],
+            [
+                [0, 0, 0, 6, 0, 0, 4, 0, 0],
+                [7, 0, 0, 0, 0, 3, 6, 0, 0],
+                [0, 0, 0, 0, 9, 1, 0, 8, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 5, 0, 1, 8, 0, 0, 0, 3],
+                [0, 0, 0, 3, 0, 6, 0, 4, 5],
+                [0, 4, 0, 2, 0, 0, 0, 6, 0],
+                [9, 0, 3, 0, 0, 0, 0, 0, 0],
+                [0, 2, 0, 0, 0, 0, 1, 0, 0]
+            ]
+        ],
+        "hard": [
+            [
+                [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 3, 0, 8, 5],
+                [0, 0, 1, 0, 2, 0, 0, 0, 0],
+                [0, 0, 0, 5, 0, 7, 0, 0, 0],
+                [0, 0, 4, 0, 0, 0, 1, 0, 0],
+                [0, 9, 0, 0, 0, 0, 0, 0, 0],
+                [5, 0, 0, 0, 0, 0, 0, 7, 3],
+                [0, 0, 2, 0, 1, 0, 0, 0, 0],
+                [0, 0, 0, 0, 4, 0, 0, 0, 9]
+            ],
+            [
+                [8, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 3, 6, 0, 0, 0, 0, 0],
+                [0, 7, 0, 0, 9, 0, 2, 0, 0],
+                [0, 5, 0, 0, 0, 7, 0, 0, 0],
+                [0, 0, 0, 0, 4, 5, 7, 0, 0],
+                [0, 0, 0, 1, 0, 0, 0, 3, 0],
+                [0, 0, 1, 0, 0, 0, 0, 6, 8],
+                [0, 0, 8, 5, 0, 0, 0, 1, 0],
+                [0, 9, 0, 0, 0, 0, 4, 0, 0]
+            ]
+        ],
+        "impossible": [
+            [
+                [5, 1, 6, 7, 2, 4, 8, 9, 3],
+                [2, 7, 8, 1, 3, 9, 6, 4, 5],
+                [3, 4, 9, 5, 6, 8, 2, 7, 1],
+                [8, 5, 2, 4, 9, 7, 3, 1, 6],
+                [9, 6, 1, 3, 8, 2, 5, 4, 7],
+                [7, 3, 4, 6, 1, 5, 9, 2, 8],
+                [4, 8, 5, 9, 7, 6, 1, 3, 2],
+                [1, 9, 3, 8, 5, 2, 4, 6, 7],
+                [6, 2, 7, 4, 9, 3, 5, 8, 9] // Bottom-right duplicate 9
+            ]
+        ]
+    };
 
     // ==========================================================================
     // 1. BOARD INITIALIZATION & RENDER
@@ -242,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
-    // 3. PUZZLE LOADING & RETRIEVAL
+    // 3. PUZZLE LOADING & RETRIEVAL (WITH OFFLINE FALLBACK)
     // ==========================================================================
     
     async function loadPuzzle(difficulty) {
@@ -256,40 +346,51 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
             
             initialPuzzleBoard = data.board;
-            totalPresetCount = 0;
-            
-            // Populate grid
-            for (let r = 0; r < 9; r++) {
-                for (let c = 0; c < 9; c++) {
-                    const cell = document.getElementById(`cell-${r}-${c}`);
-                    const val = initialPuzzleBoard[r][c];
-                    
-                    // Clear all cell state classes
-                    cell.className = 'sudoku-cell';
-                    
-                    if (val !== 0) {
-                        cell.value = val;
-                        cell.classList.add('preset');
-                        cell.readOnly = true;
-                        totalPresetCount++;
-                    } else {
-                        cell.value = '';
-                        cell.readOnly = false;
-                    }
-                }
-            }
-            
-            updateStatusBanner('info', `Successfully loaded ${difficulty.toUpperCase()} puzzle! Ready to solve.`);
-            validateBoard();
+            activeAgentMode = "Python FastAPI Server";
+            renderPuzzleToGrid(initialPuzzleBoard);
+            updateStatusBanner('info', `[${activeAgentMode}] Loaded ${difficulty.toUpperCase()} puzzle! Ready to solve.`);
             
         } catch (error) {
-            console.error('Error fetching puzzle:', error);
-            updateStatusBanner('warning', 'Error connecting to Python backend server. Run run.py!');
+            console.log('API server offline, falling back to browser-side local dataset...');
+            
+            // Fallback to local javascript puzzle deck
+            const list = LOCAL_PUZZLES[difficulty];
+            const randomIndex = Math.floor(Math.random() * list.length);
+            initialPuzzleBoard = list[randomIndex];
+            activeAgentMode = "Browser Client Edge (GitHub Pages)";
+            
+            renderPuzzleToGrid(initialPuzzleBoard);
+            updateStatusBanner('info', `[${activeAgentMode}] Loaded ${difficulty.toUpperCase()} puzzle from local index! Ready.`);
+        }
+        
+        validateBoard();
+    }
+
+    function renderPuzzleToGrid(board) {
+        totalPresetCount = 0;
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                const cell = document.getElementById(`cell-${r}-${c}`);
+                const val = board[r][c];
+                
+                // Clear all cell classes
+                cell.className = 'sudoku-cell';
+                
+                if (val !== 0) {
+                    cell.value = val;
+                    cell.classList.add('preset');
+                    cell.readOnly = true;
+                    totalPresetCount++;
+                } else {
+                    cell.value = '';
+                    cell.readOnly = false;
+                }
+            }
         }
     }
 
     // ==========================================================================
-    // 4. BACKEND INTEGRATION & SOLVING API CALL
+    // 4. BACKEND INTEGRATION (WITH LOCAL JS A* SOLVER FALLBACK)
     // ==========================================================================
     
     async function triggerSolve() {
@@ -310,11 +411,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        updateStatusBanner('active', 'A* Agent exploring search states on backend...');
+        updateStatusBanner('active', 'A* Agent exploring search states...');
         lockBoardInputs(true);
         disableActionButtons(true);
 
         try {
+            // Attempt to solve via FastAPI Python server
             const response = await fetch('/api/solve', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -330,14 +432,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     time_ms: data.metrics.time_ms,
                     states_explored: data.metrics.states_explored
                 };
+                activeAgentMode = "Python FastAPI Server";
                 
-                // Display solver duration metrics instantly
                 metricTime.innerText = `${solverMetrics.time_ms.toFixed(2)} ms`;
                 metricStates.innerText = solverMetrics.states_explored;
                 
-                updateStatusBanner('active', `Backend Solved! Explored ${solverMetrics.states_explored} states. Running visualizer...`);
+                updateStatusBanner('active', `[${activeAgentMode}] Explored ${solverMetrics.states_explored} states. Running visualizer...`);
                 
-                // Begin visual playback
                 currentStepIndex = 0;
                 startPlayback();
             } else {
@@ -345,21 +446,284 @@ document.addEventListener('DOMContentLoaded', () => {
                 lockBoardInputs(false);
                 disableActionButtons(false);
                 
-                // Set metrics to show failure
                 metricTime.innerText = `${data.metrics.time_ms.toFixed(2)} ms`;
                 metricStates.innerText = data.metrics.states_explored;
             }
 
         } catch (error) {
-            console.error('Error invoking Sudoku solver:', error);
-            updateStatusBanner('warning', 'Could not connect to FastAPI server. Please check terminal.');
-            lockBoardInputs(false);
-            disableActionButtons(false);
+            console.log('FastAPI server offline. Activating browser-side JS A* solver engine...');
+            
+            // Server down or hosted on GitHub Pages: Execute local browser-side A* Solver
+            activeAgentMode = "Browser Client Edge (GitHub Pages)";
+            
+            // Execute JavaScript A* Search implementation
+            const result = solveLocalAStar(board);
+            
+            if (result.success) {
+                playbackSteps = result.metrics.steps;
+                solverMetrics = {
+                    time_ms: result.metrics.time_ms,
+                    states_explored: result.metrics.states_explored
+                };
+                
+                metricTime.innerText = `${solverMetrics.time_ms.toFixed(2)} ms`;
+                metricStates.innerText = solverMetrics.states_explored;
+                
+                updateStatusBanner('active', `[${activeAgentMode}] Explored ${solverMetrics.states_explored} states in browser! Playback running...`);
+                
+                currentStepIndex = 0;
+                startPlayback();
+            } else {
+                updateStatusBanner('warning', result.metrics.error || 'Unsolvable Sudoku detected by browser A*!');
+                lockBoardInputs(false);
+                disableActionButtons(false);
+                
+                metricTime.innerText = `${result.metrics.time_ms.toFixed(2)} ms`;
+                metricStates.innerText = result.metrics.states_explored;
+            }
         }
     }
 
     // ==========================================================================
-    // 5. VISUAL STEP-BY-STEP PLAYBACK ENGINE (CORE A* VISUALIZATION)
+    // 5. BROWSER CLIENT-SIDE A* SOLVER ENGINE (REPLICAS solver.py 1:1)
+    // ==========================================================================
+    
+    function getValidCandidatesJS(grid, row, col) {
+        const used = new Set();
+        // Row
+        for (let c = 0; c < 9; c++) {
+            if (grid[row][c] !== 0) used.add(grid[row][c]);
+        }
+        // Column
+        for (let r = 0; r < 9; r++) {
+            if (grid[r][col] !== 0) used.add(grid[r][col]);
+        }
+        // 3x3 Box
+        const startRow = Math.floor(row / 3) * 3;
+        const startCol = Math.floor(col / 3) * 3;
+        for (let r = startRow; r < startRow + 3; r++) {
+            for (let c = startCol; c < startCol + 3; c++) {
+                if (grid[r][c] !== 0) used.add(grid[r][c]);
+            }
+        }
+        const candidates = [];
+        for (let val = 1; val <= 9; val++) {
+            if (!used.has(val)) candidates.push(val);
+        }
+        return candidates;
+    }
+
+    function findMrvCellJS(grid) {
+        let minCandidates = 10;
+        let bestCell = null;
+        let bestCandidates = [];
+
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                if (grid[r][c] === 0) {
+                    const candidates = getValidCandidatesJS(grid, r, c);
+                    const numCandidates = candidates.length;
+                    
+                    if (numCandidates === 0) {
+                        return { row: r, col: c, candidates: [] };
+                    }
+                    if (numCandidates < minCandidates) {
+                        minCandidates = numCandidates;
+                        bestCell = { row: r, col: c };
+                        bestCandidates = candidates;
+                    }
+                }
+            }
+        }
+
+        if (bestCell === null) return null;
+        return { row: bestCell.row, col: bestCell.col, candidates: bestCandidates };
+    }
+
+    function solveLocalAStar(initialGrid) {
+        const startTime = performance.now();
+        const steps = [];
+        let exploredStates = 0;
+
+        // Count initial empty cells
+        let initialEmpty = 0;
+        for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+                if (initialGrid[r][c] === 0) initialEmpty++;
+            }
+        }
+
+        if (initialEmpty === 0) {
+            return {
+                success: true,
+                solution: initialGrid,
+                metrics: { time_ms: performance.now() - startTime, states_explored: 0, steps: [] }
+            };
+        }
+
+        // Priority queue contains items: { f_score, h_score, board, g_score }
+        // To prioritize deeper nodes when f is equal, sort such that states with smaller h_score are popped first.
+        const pq = [];
+        pq.push({
+            f: initialEmpty,
+            h: initialEmpty,
+            board: initialGrid.map(row => [...row]),
+            g: 0
+        });
+
+        const visited = new Set();
+        const boardKey = b => b.map(row => row.join('')).join('');
+        visited.add(boardKey(initialGrid));
+
+        let lastBoardState = initialGrid.map(row => [...row]);
+
+        while (pq.length > 0) {
+            // Sort to simulate heapq. Minimal f first, then minimal h (go deep)
+            pq.sort((a, b) => {
+                if (a.f !== b.f) return a.f - b.f;
+                return a.h - b.h;
+            });
+
+            const currNode = pq.shift();
+            exploredStates++;
+
+            const currBoard = currNode.board;
+            const gScore = currNode.g;
+            const hScore = currNode.h;
+            const fScore = currNode.f;
+
+            // Detect backtracks
+            const backtrackedCells = [];
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    if (lastBoardState[r][c] !== 0 && currBoard[r][c] === 0) {
+                        backtrackedCells.push([r, c]);
+                    }
+                }
+            }
+
+            if (backtrackedCells.length > 0) {
+                steps.push({
+                    board: currBoard.map(row => [...row]),
+                    action: 'backtrack',
+                    backtracks: backtrackedCells,
+                    row: backtrackedCells[0][0],
+                    col: backtrackedCells[0][1],
+                    val: 0,
+                    g: gScore,
+                    h: hScore,
+                    f: fScore
+                });
+            }
+
+            // Find MRV cell
+            const mrv = findMrvCellJS(currBoard);
+
+            if (mrv === null) {
+                // Board solved successfully!
+                steps.push({
+                    board: currBoard.map(row => [...row]),
+                    action: 'success',
+                    row: -1,
+                    col: -1,
+                    val: -1,
+                    g: 81 - initialEmpty + gScore,
+                    h: 0,
+                    f: 81
+                });
+                
+                return {
+                    success: true,
+                    solution: currBoard,
+                    metrics: {
+                        time_ms: performance.now() - startTime,
+                        states_explored: exploredStates,
+                        steps: steps
+                    }
+                };
+            }
+
+            const r = mrv.row;
+            const c = mrv.col;
+            const candidates = mrv.candidates;
+
+            if (candidates.length === 0) {
+                // Dead end
+                steps.push({
+                    board: currBoard.map(row => [...row]),
+                    action: 'deadend',
+                    row: r,
+                    col: c,
+                    val: 0,
+                    g: gScore,
+                    h: hScore,
+                    f: fScore
+                });
+                continue;
+            }
+
+            lastBoardState = currBoard.map(row => [...row]);
+
+            for (const val of candidates) {
+                const nextBoard = currBoard.map(row => [...row]);
+                nextBoard[r][c] = val;
+                const key = boardKey(nextBoard);
+
+                if (!visited.has(key)) {
+                    visited.add(key);
+
+                    const nextG = gScore + 1;
+                    const nextH = hScore - 1;
+                    const nextF = nextG + nextH;
+
+                    steps.push({
+                        board: nextBoard.map(row => [...row]),
+                        action: 'examine',
+                        row: r,
+                        col: c,
+                        val: val,
+                        g: nextG,
+                        h: nextH,
+                        f: nextF,
+                        candidates: candidates
+                    });
+
+                    pq.push({
+                        f: nextF,
+                        h: nextH,
+                        board: nextBoard,
+                        g: nextG
+                    });
+                }
+            }
+        }
+
+        // Search complete, no solution found
+        steps.push({
+            board: initialGrid.map(row => [...row]),
+            action: 'fail',
+            row: -1,
+            col: -1,
+            val: -1,
+            g: 0,
+            h: initialEmpty,
+            f: initialEmpty
+        });
+
+        return {
+            success: false,
+            solution: null,
+            metrics: {
+                time_ms: performance.now() - startTime,
+                states_explored: exploredStates,
+                steps: steps,
+                error: "This Sudoku puzzle is unsolvable. Please check the inputs."
+            }
+        };
+    }
+
+    // ==========================================================================
+    // 6. VISUAL STEP-BY-STEP PLAYBACK ENGINE (CORE A* VISUALIZATION)
     // ==========================================================================
     
     function startPlayback() {
@@ -441,11 +805,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
             // Update status text showing backtrack
-            updateStatusBanner('active', `A* Agent backtracked at cell (${step.row + 1}, ${step.col + 1}) due to constraint violation.`);
+            updateStatusBanner('active', `[${activeAgentMode}] Backtracked cell (${step.row + 1}, ${step.col + 1}) due to constraint violation.`);
         } else if (step.action === 'deadend') {
             const cell = document.getElementById(`cell-${step.row}-${step.col}`);
             if (cell) cell.classList.add('backtrack-cell');
-            updateStatusBanner('active', `Dead end reached at cell (${step.row + 1}, ${step.col + 1}) - pruning state space.`);
+            updateStatusBanner('active', `[${activeAgentMode}] Dead end reached at cell (${step.row + 1}, ${step.col + 1}) - pruning state space.`);
         } else if (step.action === 'success') {
             // Highlight all calculated solved cells in emerald
             for (let r = 0; r < 9; r++) {
@@ -456,7 +820,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
             }
-            updateStatusBanner('success', `Success! Sudoku puzzle solved. Popped ${solverMetrics.states_explored} A* nodes in ${solverMetrics.time_ms.toFixed(2)} ms!`);
+            updateStatusBanner('success', `Solved in browser! [${activeAgentMode}] Popped ${solverMetrics.states_explored} A* nodes in ${solverMetrics.time_ms.toFixed(2)} ms!`);
             
             // Re-enable actions
             disableActionButtons(false);
@@ -515,7 +879,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
-    // 6. UTILITY INTERACTION FUNCTIONS (RESET, CLEAR, BUTTON LOCKS)
+    // 7. UTILITY INTERACTION FUNCTIONS (RESET, CLEAR, BUTTON LOCKS)
     // ==========================================================================
     
     function resetPlaybackState() {
@@ -578,7 +942,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
-    // 7. EVENT LISTENERS & USER CONTROLS
+    // 8. EVENT LISTENERS & USER CONTROLS
     // ==========================================================================
     
     // Playback buttons
@@ -597,8 +961,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Speed slider changes
     speedSlider.addEventListener('input', function() {
-        // Logarithmic or direct linear speed conversion
-        // Slider value 10ms - 1000ms. Lower is faster.
         playbackSpeed = parseInt(this.value);
         speedValDisplay.innerText = `${playbackSpeed} ms`;
     });
@@ -618,7 +980,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================================================
-    // 8. ON PAGE LOAD
+    // 9. ON PAGE LOAD
     // ==========================================================================
     createBoard();
     loadPuzzle('easy'); // Load standard easy puzzle initially
