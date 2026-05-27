@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Sudoku Solver Agent Using A* Algorithm</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom styling -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Radiant background glowing blobs -->
+    <div class="glowing-orb orb-1"></div>
+    <div class="glowing-orb orb-2"></div>
+    <div class="glowing-orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- HEADER SECTION -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-brain-circuit brain-icon"></i>
+                <span class="badge">AI Agent Showcase</span>
+            </div>
+            <h1>Intelligent Sudoku Solver Agent</h1>
+            <p class="subtitle">Heuristic Search Optimization using the <span class="highlight">A* Algorithm</span></p>
+        </header>
+
+        <!-- MAIN LAYOUT: DASHBOARD STYLE -->
+        <div class="dashboard-grid">
+            
+            <!-- LEFT COLUMN: BOARD AND CONTROLS -->
+            <div class="dashboard-column primary-column">
+                <!-- SUDOKU BOARD CARD -->
+                <div class="glass-card board-card">
+                    <!-- Dynamic Alert Banner -->
+                    <div id="status-banner" class="status-banner info">
+                        <i class="fa-solid fa-circle-info banner-icon"></i>
+                        <span id="status-text">Select a preloaded puzzle or enter numbers manually to begin!</span>
+                    </div>
+
+                    <!-- Sudoku 9x9 Grid (Rendered via JS) -->
+                    <div class="sudoku-grid-wrapper">
+                        <div id="sudoku-board" class="sudoku-board">
+                            <!-- JS will inject cells here -->
+                        </div>
+                    </div>
+
+                    <!-- PLAYBACK & CONTROL BAR -->
+                    <div class="playback-controls">
+                        <button id="btn-prev" class="control-btn mini-btn" title="Previous Step" disabled>
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button id="btn-play" class="control-btn play-btn" title="Solve / Auto Play">
+                            <i class="fa-solid fa-play"></i> Solve
+                        </button>
+                        <button id="btn-pause" class="control-btn pause-btn hidden" title="Pause Solving">
+                            <i class="fa-solid fa-pause"></i> Pause
+                        </button>
+                        <button id="btn-next" class="control-btn mini-btn" title="Next Step" disabled>
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                    </div>
+
+                    <!-- VISUALIZATION SPEED SLIDER -->
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span><i class="fa-solid fa-gauge-high"></i> Visualization Speed:</span>
+                            <span id="speed-val" class="speed-val">100 ms</span>
+                        </div>
+                        <input type="range" id="speed-slider" min="10" max="1000" value="100" class="neon-slider">
+                    </div>
+                </div>
+
+                <!-- CONTROL PANEL CARD -->
+                <div class="glass-card controls-card">
+                    <h3 class="card-title"><i class="fa-solid fa-sliders"></i> Agent Settings</h3>
+                    <div class="control-grid">
+                        <div class="control-group">
+                            <label for="difficulty-select">Preloaded Puzzle:</label>
+                            <div class="select-wrapper">
+                                <select id="difficulty-select">
+                                    <option value="easy">Easy Puzzle (Standard)</option>
+                                    <option value="medium">Medium Puzzle</option>
+                                    <option value="hard">Hard Puzzle (Challenge)</option>
+                                    <option value="impossible">Impossible Puzzle (Validation Test)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button id="btn-generate" class="neon-btn btn-secondary">
+                                <i class="fa-solid fa-shuffle"></i> Load Puzzle
+                            </button>
+                            <button id="btn-clear" class="neon-btn btn-danger">
+                                <i class="fa-solid fa-trash-can"></i> Reset Board
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: PERFORMANCE METRICS & ALGORITHM INFO -->
+            <div class="dashboard-column secondary-column">
+                
+                <!-- PERFORMANCE METRICS PANEL -->
+                <div class="glass-card metrics-card">
+                    <h3 class="card-title"><i class="fa-solid fa-chart-line"></i> Performance Metrics</h3>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">Execution Time</span>
+                            <span id="metric-time" class="metric-value">-- ms</span>
+                            <span class="metric-subtext">Backend Solving Duration</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Explored States</span>
+                            <span id="metric-states" class="metric-value">--</span>
+                            <span class="metric-subtext">A* Nodes Popped (PQ)</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Visualization Step</span>
+                            <span id="metric-steps" class="metric-value">0 / 0</span>
+                            <span class="metric-subtext">Current Search Progression</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Search Cost f(n)</span>
+                            <span id="metric-f" class="metric-value">g(n) + h(n)</span>
+                            <span id="metric-f-calc" class="metric-subtext">-- + -- = --</span>
+                        </div>
+                    </div>
+
+                    <div class="visual-legend-box">
+                        <span class="legend-title">Visual Code Legend:</span>
+                        <div class="legend-items">
+                            <div class="legend-item"><span class="color-dot dot-preset"></span> Pre-filled</div>
+                            <div class="legend-item"><span class="color-dot dot-manual"></span> Manual</div>
+                            <div class="legend-item"><span class="color-dot dot-active"></span> Active Cell</div>
+                            <div class="legend-item"><span class="color-dot dot-examine"></span> Trying Val</div>
+                            <div class="legend-item"><span class="color-dot dot-success"></span> Solution</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALGORITHM EXPLANATION PANEL -->
+                <div class="glass-card explanation-card">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="about-tab"><i class="fa-solid fa-circle-question"></i> About CSP</button>
+                        <button class="tab-btn" data-tab="astar-tab"><i class="fa-solid fa-compass"></i> A* Search Heuristics</button>
+                    </div>
+
+                    <div class="tab-content" id="about-tab">
+                        <h4>Sudoku as a Constraint Satisfaction Problem</h4>
+                        <p>Sudoku is a NP-complete logic-based puzzle. In AI, it is modeled as a <strong>Constraint Satisfaction Problem (CSP)</strong> defined by:</p>
+                        <ul>
+                            <li><strong>Variables (X):</strong> The 81 grid coordinates.</li>
+                            <li><strong>Domains (D):</strong> Digits {1, 2, 3, 4, 5, 6, 7, 8, 9} for each cell.</li>
+                            <li><strong>Constraints (C):</strong> Row, column, and 3x3 block subgrid uniqueness.</li>
+                        </ul>
+                        <p>Traditional backtracking search visits many dead ends. Our intelligent agent combines **A* Informed Search** with local constraint validation to find paths with minimal backtracks.</p>
+                    </div>
+
+                    <div class="tab-content hidden" id="astar-tab">
+                        <h4>A* Search Formulation</h4>
+                        <p>The A* algorithm explores valid Sudoku grids by evaluating the total cost function:</p>
+                        <div class="math-box">
+                            f(n) = g(n) + h(n)
+                        </div>
+                        <p>Where:</p>
+                        <ul>
+                            <li><strong>g(n):</strong> Path Cost (number of filled cells since the start configuration). As the search goes deeper, $g(n)$ increases by 1 each step.</li>
+                            <li><strong>h(n):</strong> Heuristic Function (number of empty cells remaining). This estimates the remaining steps to reach a complete solution ($h(n) = 0$).</li>
+                        </ul>
+                        <blockquote>
+                            <strong>Note on f(n) = 81:</strong> For all nodes along a path, $f(n)$ is a constant ($g + h = \text{total cells}$). The priority queue breaks ties by prioritizing states with <strong>smaller h(n)</strong> (deeper nodes) and uses the <strong>Minimum Remaining Values (MRV)</strong> heuristic to select cells with the absolute fewest options first, pruning dead ends early!
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER SECTION -->
+        <footer class="app-footer">
+            <p><i class="fa-solid fa-copyright"></i> 2026 Intelligent Sudoku Solver Agent. Built for Engineering College Presentation.</p>
+            <p class="tech-tags">
+                <span><i class="fa-brands fa-python"></i> Python FastAPI</span>
+                <span><i class="fa-solid fa-code"></i> HTML / CSS / Vanilla JS</span>
+                <span><i class="fa-solid fa-bolt"></i> A* Informed Search</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Script imports -->
+    <script src="script.js"></script>
+</body>
+</html>
