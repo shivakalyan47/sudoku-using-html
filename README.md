@@ -1,6 +1,6 @@
-# Intelligent Sudoku Solver Agent Using A* Algorithm
+# Intelligent Sudoku Solver Agent - Pure HTML/CSS/JS
 
-An academic-grade, modern AI showcase demonstrating an intelligent Sudoku Solver agent powered by the **A* Search Algorithm** and **Constraint Satisfaction Programming (CSP)** heuristics. The project features a dual-agent execution architecture: a robust **FastAPI (Python)** backend engine and a serverless **Browser-Side Client Agent (JavaScript)** that is 100% operational on static hosts like **GitHub Pages**!
+An academic-grade, modern AI showcase demonstrating an intelligent Sudoku Solver agent powered by the **A* Search Algorithm** and **Constraint Satisfaction Programming (CSP)** heuristics. The project runs **entirely client-side** in the browser, making it 100% serverless, zero-latency, and perfectly optimized for static hosts like **GitHub Pages**!
 
 The interface is styled in a futuristic **Obsidian Space Glassmorphism** dashboard (HTML5/CSS3) with full playback visualizer controls (Play/Pause, manual Step Forward/Backward, and granular speed slider).
 
@@ -8,10 +8,8 @@ The interface is styled in a futuristic **Obsidian Space Glassmorphism** dashboa
 
 ## 🌟 Key Features
 
-- **Dual-Agent Architecture**: 
-  - **Server Agent (Python)**: Executes A* informed state-space search via async REST API.
-  - **Browser Agent (JavaScript Edge)**: Performs a 1:1 replica of the A* algorithm locally in the browser when the FastAPI server is offline. Perfect for **GitHub Pages serverless deployment**!
-- **A* Search Engine**: Custom-built solver executing informed search using the priority function: $f(n) = g(n) + h(n)$.
+- **Pure Client-Side Execution**: Runs entirely in the web browser on static hosting like GitHub Pages. No backend server, Python installation, or database required.
+- **A* Search Engine**: Custom-built JavaScript A* solver executing informed search using the priority function: $f(n) = g(n) + h(n)$.
 - **Minimum Remaining Values (MRV)**: Heuristic search pruning to prioritize highly constrained cells first, enormously shrinking the branching factor and pruning dead ends.
 - **Double-Direction Playback Visualizer**: Complete visual representation of the agent's exploration path (cell selections, value assignments, dead ends, and backtracks).
 - **Interactive Control Deck**:
@@ -30,7 +28,7 @@ The interface is styled in a futuristic **Obsidian Space Glassmorphism** dashboa
 Sudoku is mathematically structured as a **Constraint Satisfaction Problem (CSP)** with 81 variables (cells), domains of digits 1-9, and row/column/box constraints. To solve it using informed search, the agent models states as partially completed grids.
 
 ### Total Cost Evaluation
-The agent prioritizes states in its priority queue (`heapq` in Python, sorted array in JS) using the standard A* equation:
+The agent prioritizes states in its priority queue (using a sorted array in JS) using the standard A* equation:
 
 $$f(n) = g(n) + h(n)$$
 
@@ -47,52 +45,29 @@ Where:
 
 ## 🛠️ Project Structure
 
+The project has an extremely clean, minimal directory footprint:
 ```
-├── static/
-│   ├── index.html     # Beautiful frontend structural layout
-│   ├── style.css      # Premium glassmorphic styling & keyframe animations
-│   └── script.js      # Playback engine, Browser Solver & API interface
-├── solver.py          # A* Search Sudoku Solver class using heapq & MRV
-├── puzzles.py         # Static dataset of preloaded Sudoku puzzles
-├── app.py             # FastAPI backend server configuration
-├── run.py             # Entry-point python runner script
-└── README.md          # Technical documentation
+├── index.html     # Beautiful glassmorphic dashboard interface
+├── style.css      # Custom styling & dynamic keyframe animations
+├── script.js      # Core A* search solver engine & visualizer controls
+└── README.md      # Technical documentation
 ```
 
 ---
 
-## 🚀 Local Installation & Run
+## 🚀 Live Static Deployment on GitHub Pages
 
-Ensure you have **Python 3.10+** installed. The project utilizes `FastAPI`, `Uvicorn`, and `pydantic`.
-
-### 1. Installation
-In your terminal, navigate to the project directory and install dependencies:
-```bash
-pip install fastapi uvicorn pydantic
-```
-
-### 2. Running the Application
-Launch the server using the runner script:
-```bash
-python run.py
-```
-
-### 3. Open in Browser
-Once the server starts successfully, open your browser and navigate to:
-```
-http://127.0.0.1:8000
-```
-
----
-
-## 📦 Static Deployment on GitHub Pages
-
-Because the frontend is equipped with a serverless JS A* engine fallback and local datasets, you can deploy the visual website directly onto **GitHub Pages** for free static hosting!
+Because the app is built purely with HTML5, CSS3, and modern client-side JavaScript, you can host it globally on **GitHub Pages** in under two minutes for free!
 
 ### Setup Steps:
 1. Go to [github.com/new](https://github.com/new) and create a public repository named **`sudoku-using-html`** (leave the boxes for README, .gitignore, and license unchecked).
-2. Open a terminal in `c:\Users\shiva\Downloads\AAT\suduko_HTML` and link your local Git repository:
+2. Open a terminal in the project directory and run the following command to link and push:
    ```bash
+   # Initialize and stage files
+   git init
+   git add .
+   git commit -m "Initialize pure static A* Sudoku Solver"
+   
    # Rename branch to main
    git branch -M main
 
@@ -107,9 +82,9 @@ Because the frontend is equipped with a serverless JS A* engine fallback and loc
    - Set **Source** to **Deploy from a branch**.
    - Set **Branch** to **`main`** and **`/ (root)`**.
    - Click **Save**.
-5. Within 1-2 minutes, your website will be live at:
+5. Within 1 minute, your website will be live at:
    `https://USERNAME.github.io/sudoku-using-html/`
-6. When accessed on GitHub Pages, the interface will operate entirely client-side, showing `[Browser Client Edge (GitHub Pages)]` in the status header, and executing A* search directly in your browser with identical performance statistics!
+6. Open index.html directly in any web browser to run it locally without starting any web server!
 
 ---
 
@@ -127,5 +102,4 @@ The visualizer indicates the agent's actions with distinct, neon-glow colors:
 
 ## 👨‍💻 Academic & Engineering Credits
 - **Coursework Presentation:** Built as an advanced AI demonstration for student project review.
-- **Backend Architecture:** Python 3 + FastAPI async endpoints + `heapq`.
-- **Edge Architecture:** JavaScript ES6 async client edge solver.
+- **Edge Architecture:** JavaScript ES6 high-performance client edge solver.

@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let playbackTimer = null;
     let solverMetrics = { time_ms: 0, states_explored: 0 };
     let totalPresetCount = 0;
-    let activeAgentMode = "Python FastAPI Server"; // Visual label for presentations
+    let activeAgentMode = "Browser Client Edge (GitHub Pages)"; // Visual label for presentations
 
     // LOCAL DATASET FALLBACK (For GitHub Pages/Offline deployment)
     const LOCAL_PUZZLES = {
@@ -335,34 +335,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. PUZZLE LOADING & RETRIEVAL (WITH OFFLINE FALLBACK)
     // ==========================================================================
     
-    async function loadPuzzle(difficulty) {
+    function loadPuzzle(difficulty) {
         pausePlayback();
         resetPlaybackState();
-        updateStatusBanner('active', 'Connecting to backend A* agent...');
         
-        try {
-            const response = await fetch(`/api/generate?difficulty=${difficulty}`);
-            if (!response.ok) throw new Error('Failed to load puzzle');
-            const data = await response.json();
-            
-            initialPuzzleBoard = data.board;
-            activeAgentMode = "Python FastAPI Server";
-            renderPuzzleToGrid(initialPuzzleBoard);
-            updateStatusBanner('info', `[${activeAgentMode}] Loaded ${difficulty.toUpperCase()} puzzle! Ready to solve.`);
-            
-        } catch (error) {
-            console.log('API server offline, falling back to browser-side local dataset...');
-            
-            // Fallback to local javascript puzzle deck
-            const list = LOCAL_PUZZLES[difficulty];
-            const randomIndex = Math.floor(Math.random() * list.length);
-            initialPuzzleBoard = list[randomIndex];
-            activeAgentMode = "Browser Client Edge (GitHub Pages)";
-            
-            renderPuzzleToGrid(initialPuzzleBoard);
-            updateStatusBanner('info', `[${activeAgentMode}] Loaded ${difficulty.toUpperCase()} puzzle from local index! Ready.`);
-        }
+        // Load puzzle from local javascript puzzle deck directly (GitHub Pages / serverless ready)
+        const list = LOCAL_PUZZLES[difficulty];
+        const randomIndex = Math.floor(Math.random() * list.length);
+        initialPuzzleBoard = list[randomIndex];
+        activeAgentMode = "Browser Client Edge (GitHub Pages)";
         
+        renderPuzzleToGrid(initialPuzzleBoard);
+        updateStatusBanner('info', `Loaded ${difficulty.toUpperCase()} puzzle from local index! Ready to solve.`);
         validateBoard();
     }
 
@@ -393,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. BACKEND INTEGRATION (WITH LOCAL JS A* SOLVER FALLBACK)
     // ==========================================================================
     
-    async function triggerSolve() {
+    function triggerSolve() {
         if (!validateBoard()) return;
         
         // If we already have steps loaded and we were just paused, resume playback
@@ -411,76 +395,35 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        updateStatusBanner('active', 'A* Agent exploring search states...');
+        updateStatusBanner('active', 'A* Agent exploring search states in browser...');
         lockBoardInputs(true);
         disableActionButtons(true);
 
-        try {
-            // Attempt to solve via FastAPI Python server
-            const response = await fetch('/api/solve', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ board })
-            });
-
-            if (!response.ok) throw new Error('API server returned error');
-            const data = await response.json();
-
-            if (data.success) {
-                playbackSteps = data.metrics.steps;
-                solverMetrics = {
-                    time_ms: data.metrics.time_ms,
-                    states_explored: data.metrics.states_explored
-                };
-                activeAgentMode = "Python FastAPI Server";
-                
-                metricTime.innerText = `${solverMetrics.time_ms.toFixed(2)} ms`;
-                metricStates.innerText = solverMetrics.states_explored;
-                
-                updateStatusBanner('active', `[${activeAgentMode}] Explored ${solverMetrics.states_explored} states. Running visualizer...`);
-                
-                currentStepIndex = 0;
-                startPlayback();
-            } else {
-                updateStatusBanner('warning', data.metrics.error || 'This Sudoku is unsolvable!');
-                lockBoardInputs(false);
-                disableActionButtons(false);
-                
-                metricTime.innerText = `${data.metrics.time_ms.toFixed(2)} ms`;
-                metricStates.innerText = data.metrics.states_explored;
-            }
-
-        } catch (error) {
-            console.log('FastAPI server offline. Activating browser-side JS A* solver engine...');
+        // Execute JavaScript A* Search implementation directly
+        activeAgentMode = "Browser Client Edge (GitHub Pages)";
+        const result = solveLocalAStar(board);
+        
+        if (result.success) {
+            playbackSteps = result.metrics.steps;
+            solverMetrics = {
+                time_ms: result.metrics.time_ms,
+                states_explored: result.metrics.states_explored
+            };
             
-            // Server down or hosted on GitHub Pages: Execute local browser-side A* Solver
-            activeAgentMode = "Browser Client Edge (GitHub Pages)";
+            metricTime.innerText = `${solverMetrics.time_ms.toFixed(2)} ms`;
+            metricStates.innerText = solverMetrics.states_explored;
             
-            // Execute JavaScript A* Search implementation
-            const result = solveLocalAStar(board);
+            updateStatusBanner('active', `Explored ${solverMetrics.states_explored} states in browser! Running visualizer...`);
             
-            if (result.success) {
-                playbackSteps = result.metrics.steps;
-                solverMetrics = {
-                    time_ms: result.metrics.time_ms,
-                    states_explored: result.metrics.states_explored
-                };
-                
-                metricTime.innerText = `${solverMetrics.time_ms.toFixed(2)} ms`;
-                metricStates.innerText = solverMetrics.states_explored;
-                
-                updateStatusBanner('active', `[${activeAgentMode}] Explored ${solverMetrics.states_explored} states in browser! Playback running...`);
-                
-                currentStepIndex = 0;
-                startPlayback();
-            } else {
-                updateStatusBanner('warning', result.metrics.error || 'Unsolvable Sudoku detected by browser A*!');
-                lockBoardInputs(false);
-                disableActionButtons(false);
-                
-                metricTime.innerText = `${result.metrics.time_ms.toFixed(2)} ms`;
-                metricStates.innerText = result.metrics.states_explored;
-            }
+            currentStepIndex = 0;
+            startPlayback();
+        } else {
+            updateStatusBanner('warning', result.metrics.error || 'This Sudoku is unsolvable!');
+            lockBoardInputs(false);
+            disableActionButtons(false);
+            
+            metricTime.innerText = `${result.metrics.time_ms.toFixed(2)} ms`;
+            metricStates.innerText = result.metrics.states_explored;
         }
     }
 
